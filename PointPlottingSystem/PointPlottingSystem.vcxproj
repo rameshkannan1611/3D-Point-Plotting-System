@@ -114,12 +114,12 @@
       <PreprocessorDefinitions>WXUSINGDLL;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>C:\Users\DELL\Desktop\Projects\CoordinateSystem\Linking\lib\wxWidgets_lib_dll\mswud;C:\Users\DELL\Desktop\Projects\CoordinateSystem\Linking\include\wxWidgets;\Linking\include;C:\Users\DELL\Desktop\Projects\CoordinateSystem\PointPlottingSystem\Structs;C:\Users\DELL\Desktop\Projects\CoordinateSystem\PointPlottingSystem\wxWX</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)\Linking\include\wxWidgets;$(SolutionDir)\PointPlottingSystem\Structs;$(SolutionDir)\PointPlottingSystem\wxWX;$(SolutionDir)\Linking\lib\wxWidgets_lib_dll\mswud</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>GLFW\glfw3.lib;opengl32.lib;wxbase32ud.lib;wxmsw32ud_core.lib;wxmsw32ud_gl.lib
+      <AdditionalDependencies>GLFW\glfw3.lib;opengl32.lib;wxWidgets_lib_dll\wxbase32ud.lib;wxWidgets_lib_dll\wxmsw32ud_core.lib;wxWidgets_lib_dll\wxmsw32ud_gl.lib
 ;
 glu32.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>C:\Users\DELL\Desktop\Projects\CoordinateSystem\Linking\lib\wxWidgets_lib_dll;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
@@ -134,13 +134,14 @@ glu32.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <PreprocessorDefinitions>WXUSINGDLL;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>C:\Users\DELL\Desktop\Projects\CoordinateSystem\Linking\lib\wxWidgets_lib_dll\mswu;C:\Users\DELL\Desktop\Projects\CoordinateSystem\Linking\include\wxWidgets;\Linking\include;C:\Users\DELL\Desktop\Projects\CoordinateSystem\PointPlottingSystem\wxWX;C:\Users\DELL\Desktop\Projects\CoordinateSystem\PointPlottingSystem\Structs</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)\Linking\lib\wxWidgets_lib_dll\mswu;$(SolutionDir)\Linking\include\wxWidgets;$(SolutionDir)\PointPlottingSystem\wxWX;$(SolutionDir)\PointPlottingSystem\Structs;$(SolutionDir)\Linking\lib\wxWidgets_lib_dll</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalLibraryDirectories>C:\Users\DELL\Desktop\Projects\CoordinateSystem\Linking\lib\wxWidgets_lib_dll;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>GLFW\glfw3.lib;opengl32.lib;wxbase32u.lib;wxmsw32u_core.lib;wxmsw32u_gl.lib;
+      <AdditionalDependencies>GLFW\glfw3.lib;opengl32.lib;wxWidgets_lib_dll\wxbase32u.lib;wxWidgets_lib_dll\wxmsw32u_core.lib;wxWidgets_lib_dll\wxmsw32u_gl.lib
+;
 glu32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
