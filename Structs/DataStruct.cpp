@@ -1,4 +1,3 @@
-#include "pch.h"
 #include "DataStruct.h"
 #include "Point3D.h"
 
