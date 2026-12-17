@@ -18,7 +18,9 @@ MyGLCanvas::MyGLCanvas(wxWindow* parent)
 }
 void MyGLCanvas::AddPoint(float x, float y, float z) 
 {
-    points.push_back({ x, y, z });
+    PointStruct obj;
+    obj.SetXYZValue({ x, y, z });
+    points.push_back(obj);
     Refresh(); // trigger redraw
 }
 void MyGLCanvas::OnMouseDown(wxMouseEvent& event) 
@@ -68,10 +70,10 @@ void MyGLCanvas::OnMouseWheel(wxMouseEvent& event)
 {
     int rotation = event.GetWheelRotation();
 
-    zoom -= rotation * 0.001f;
+    zoom += rotation * 0.001f;
 
-    if (zoom < 1.0f) zoom = 1.0f;
-    if (zoom > 100.0f) zoom = 100.0f;
+    if (zoom < 0.1f) zoom = 0.1f;
+    if (zoom > 10.0f) zoom = 10.0f;
 
     Refresh();
 }
@@ -94,7 +96,10 @@ void MyGLCanvas::OnPaint(wxPaintEvent&)
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
     float ratio = (float)width / height;
-    glFrustum(-ratio, ratio, -1, 1, 1, 1000);
+    //glFrustum(-ratio, ratio, -1, 1, 1, 1000);
+
+    float viewSize = 1000.0f / zoom; // Controls orthographic zoom
+    glOrtho(-viewSize * ratio, viewSize * ratio, -viewSize, viewSize, -1000.0, 1000.0);
 
     glMatrixMode(GL_MODELVIEW);
     glLoadIdentity();
@@ -123,11 +128,12 @@ void MyGLCanvas::OnPaint(wxPaintEvent&)
     );
 
     // ---- DRAW POINTS ONLY ----
-    glPointSize(8.0f);
+    glPointSize(5.0f);
     glBegin(GL_POINTS);
     for (auto& p : points) {
+        //glColor3f(p.rgb.x, p.rgb.y,p.rgb.z);
         glColor3f(1, 1, 0);
-        glVertex3f(p.x, p.y, p.z);
+        glVertex3f(p.xyz.x, p.xyz.y, p.xyz.z);
     }
     glEnd();
 
@@ -142,7 +148,8 @@ void MyGLCanvas::OnPaint(wxPaintEvent&)
 
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
-    glFrustum(-1, 1, -1, 1, 1, 10);
+    //glFrustum(-1, 1, -1, 1, 1, 10);
+    glOrtho(-1.5, 1.5, -1.5, 1.5, -10.0, 10.0);
 
     glMatrixMode(GL_MODELVIEW);
     glLoadIdentity();

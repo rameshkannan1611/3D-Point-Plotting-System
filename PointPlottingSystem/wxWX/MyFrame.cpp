@@ -85,13 +85,11 @@ void MyFrame::OnReadCSVAndAddPoints(wxCommandEvent&)
 		float val;
 		char comma;
 
-		ss >> ID >> comma
-			>> x >> comma
-			>> y >> comma
-			>> z >> comma
-			>> val;
+		if (ss >> x >> comma >> y >> comma >> z) 
+		{
+			canvas->AddPoint(x, y, z);
+		}
 
-		canvas->AddPoint(x, y, z);
 	}
 
 }

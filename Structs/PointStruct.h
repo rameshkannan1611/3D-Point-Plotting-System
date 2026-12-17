@@ -1,30 +1,21 @@
-#ifndef __PointStruct__
-#define __PointStruct__ 
+#pragma once
 
-class Point3D;
-
-
-
+#include "Point3D.h"
 
 class PointStruct
 {
 public:
 	PointStruct();
-	PointStruct(Point3D&);
-	PointStruct(PointStruct*);
-	PointStruct(PointStruct&);
-	PointStruct(double*, long);
 	~PointStruct();
-	void operator=(PointStruct&);
-	void SetXYZValue(double*);
-	void SetXYZValue(double,double,double);
-	void SetID(long);
-	double* GetXYZValue();
-	long GetID();
+	void SetXYZValue(Point3D xyz);
+	void SetRGB(Point3D rgb);
+	void SetID(int id);
+	Point3D GetXYZValue();
+	Point3D GetRGB();
+	int GetID();
 
-private:
-	double xyz[3];
-	long id;
+	Point3D xyz;
+	Point3D rgb;
+	int id;
 };
 
-#endif 

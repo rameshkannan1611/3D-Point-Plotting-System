@@ -5,11 +5,7 @@
 #include <wx/wx.h>
 #include <wx/glcanvas.h>
 
-struct Point 
-{
-    float x, y, z;
-};
-
+#include "PointStruct.h"
 
 class MyGLCanvas : public wxGLCanvas {
 public:
@@ -26,7 +22,7 @@ public:
     void OnMouseWheel(wxMouseEvent& event);
 private:
     wxGLContext context;
-    std::vector<Point> points;
+    std::vector<PointStruct> points;
 
     void OnPaint(wxPaintEvent&);
 

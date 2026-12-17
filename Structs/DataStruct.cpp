@@ -19,7 +19,7 @@ void DataStruct::AddPoint(PointStruct&pntStrct)
 {
 	if (m_Pnts)
 	{
-		m_Pnts[m_NbPnts].SetXYZValue(pntStrct.GetXYZValue());
+		m_Pnts[m_NbPnts] = pntStrct;
 		if (m_HighestPntID < pntStrct.GetID())
 			m_HighestPntID = pntStrct.GetID();
 		m_Pnts[m_NbPnts].SetID(m_HighestPntID++);
@@ -31,7 +31,7 @@ void DataStruct::AddPoint(Point3D&pnt)
 {
 	if (m_Pnts)
 	{
-		m_Pnts[m_NbPnts].SetXYZValue(pnt.x, pnt.y, pnt.z);
+		m_Pnts[m_NbPnts].SetXYZValue(pnt);
 		m_Pnts[m_NbPnts].SetID(m_HighestPntID++);
 		++m_NbPnts;
 	}

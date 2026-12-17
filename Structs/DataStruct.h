@@ -1,5 +1,4 @@
-#ifndef __DataStruct__
-#define __DataStruct__ 
+#pragma once
 #include "PointStruct.h"
 class DataStruct
 {
@@ -20,5 +19,4 @@ private:
 	long m_NbPntsCapacity;
 	long m_HighestPntID;
 };
-#endif
 
