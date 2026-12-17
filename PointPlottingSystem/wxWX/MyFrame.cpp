@@ -4,12 +4,12 @@
 #include <iostream>
 #include <string>
 
-MyFrame::MyFrame() : wxFrame(NULL, wxID_ANY, "3D Plotter", wxDefaultPosition,wxSize(800, 600)) {
+MyFrame::MyFrame() : wxFrame(NULL, wxID_ANY, "3D Plotter", wxDefaultPosition, wxSize(800, 600)) {
 
 	wxBoxSizer* mainSizer = new wxBoxSizer(wxVERTICAL);
 
 	// Left panel (controls)
-	wxPanel* panel = new wxPanel(this,wxID_ANY, wxDefaultPosition, wxSize(100, 100));
+	wxPanel* panel = new wxPanel(this, wxID_ANY, wxDefaultPosition, wxSize(100, 100));
 	wxBoxSizer* panelsizer = new wxBoxSizer(wxVERTICAL);
 	wxBoxSizer* vbox = new wxBoxSizer(wxHORIZONTAL);
 
@@ -32,10 +32,12 @@ MyFrame::MyFrame() : wxFrame(NULL, wxID_ANY, "3D Plotter", wxDefaultPosition,wxS
 	csvinput = new wxTextCtrl(panel, wxID_ANY);
 
 	wxButton* readbtn = new wxButton(panel, wxID_ANY, "Read Points");
+	wxButton* refitButton = new wxButton(panel, wxID_ANY, "ReFit");
 
 	csv->Add(new wxStaticText(panel, wxID_ANY, "CSV:"), 0);
 	csv->Add(csvinput, 0, wxEXPAND);
 	csv->Add(readbtn, 0, wxLEFT, 10);
+	csv->Add(refitButton, 0, wxLEFT, 10);
 
 	panelsizer->Add(vbox, 0, wxTOP, 5);
 	panelsizer->Add(csv, 0, wxTOP, 5);
@@ -53,6 +55,7 @@ MyFrame::MyFrame() : wxFrame(NULL, wxID_ANY, "3D Plotter", wxDefaultPosition,wxS
 	// Button event
 	plotbtn->Bind(wxEVT_BUTTON, &MyFrame::OnAddPoint, this);
 	readbtn->Bind(wxEVT_BUTTON, &MyFrame::OnReadCSVAndAddPoints, this);
+	refitButton->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { canvas->FitAllPoints();});
 }
 
 void MyFrame::OnAddPoint(wxCommandEvent&) {
@@ -85,7 +88,7 @@ void MyFrame::OnReadCSVAndAddPoints(wxCommandEvent&)
 		float val;
 		char comma;
 
-		if (ss >> x >> comma >> y >> comma >> z) 
+		if (ss >> x >> comma >> y >> comma >> z)
 		{
 			canvas->AddPoint(x, y, z);
 		}

@@ -1,4 +1,8 @@
 #include "MyGLCanvas.h"
+#include <algorithm>
+#include <GL/glu.h>
+#include <vector>
+#include <cmath>
 
 wxBEGIN_EVENT_TABLE(MyGLCanvas, wxGLCanvas)
 EVT_PAINT(MyGLCanvas::OnPaint)
@@ -21,6 +25,9 @@ void MyGLCanvas::AddPoint(float x, float y, float z)
     PointStruct obj;
     obj.SetXYZValue({ x, y, z });
     points.push_back(obj);
+
+    UpdateTarget();
+
     Refresh(); // trigger redraw
 }
 void MyGLCanvas::OnMouseDown(wxMouseEvent& event) 
@@ -47,6 +54,9 @@ void MyGLCanvas::OnMouseMove(wxMouseEvent& event)
     if (!event.Dragging())
         return;
 
+    int width, height;
+    GetClientSize(&width, &height);
+
     wxPoint pos = event.GetPosition();
 
     float dx = pos.x - lastMousePos.x;
@@ -56,26 +66,45 @@ void MyGLCanvas::OnMouseMove(wxMouseEvent& event)
         angleY += dx * 0.5f;
         angleX += dy * 0.5f;
     }
+    if (panning)
+    {
+        float worldPerPixel =
+            (2.0f * baseViewSize / zoom) / height;
 
-    if (panning) {
-        float panSpeed = 0.002f * zoom;
-        panX += dx * panSpeed;
-        panY -= dy * panSpeed;
+        float radX = angleX * 3.14159265f / 180.0f;
+        float radY = angleY * 3.14159265f / 180.0f;
+
+        // Camera right vector (inverse rotation)
+        float rightX = cosf(radY);
+        float rightY = 0.0f;
+        float rightZ = sinf(radY);
+
+        // Camera up vector (inverse rotation)
+        float upX = sinf(radX) * sinf(radY);
+        float upY = cosf(radX);
+        float upZ = -sinf(radX) * cosf(radY);
+
+        // Apply screen-space movement in world coordinates
+        panX += worldPerPixel * (dx * rightX - dy * upX);
+        panY += worldPerPixel * (dx * rightY - dy * upY);
+        panZ += worldPerPixel * (dx * rightZ - dy * upZ);
     }
 
     lastMousePos = pos;
     Refresh();
 }
-void MyGLCanvas::OnMouseWheel(wxMouseEvent& event) 
+void MyGLCanvas::OnMouseWheel(wxMouseEvent& event)
 {
-    int rotation = event.GetWheelRotation();
+    const float zoomFactor = 1.15f;
 
-    zoom += rotation * 0.001f;
+    if (event.GetWheelRotation() > 0)
+        zoom *= zoomFactor;
+    else
+        zoom /= zoomFactor;
 
-    if (zoom < 0.1f) zoom = 0.1f;
-    if (zoom > 10.0f) zoom = 10.0f;
+    zoom = std::clamp(zoom, 0.05f, 100.0f);
 
-    Refresh();
+    Refresh(false);
 }
 void MyGLCanvas::OnPaint(wxPaintEvent&) 
 {
@@ -87,55 +116,36 @@ void MyGLCanvas::OnPaint(wxPaintEvent&)
 
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     glEnable(GL_DEPTH_TEST);
+    glDepthFunc(GL_LESS);
 
     // =========================
     // 1. MAIN SCENE (FULL VIEW)
     // =========================
     glViewport(0, 0, width, height);
 
+    if (height <= 0 || width <= 0)
+        return;
+    float ratio = static_cast<float>(width) / height;
+
+    float viewSize = baseViewSize / zoom;
+
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
-    float ratio = (float)width / height;
-    //glFrustum(-ratio, ratio, -1, 1, 1, 1000);
 
-    float viewSize = 1000.0f / zoom; // Controls orthographic zoom
-    glOrtho(-viewSize * ratio, viewSize * ratio, -viewSize, viewSize, -1000.0, 1000.0);
+    glOrtho(-viewSize * ratio, viewSize * ratio, -viewSize, viewSize, -1000000.0, 1000000.0);
 
     glMatrixMode(GL_MODELVIEW);
     glLoadIdentity();
 
-    // Camera
-    glTranslatef(0, 0, -zoom);
-    glRotatef(angleX, 1, 0, 0);
-    glRotatef(angleY, 0, 1, 0);
-    //glTranslatef(panX, panY, 0);
-    float radY = angleY * 3.14159f / 180.0f;
-    float radX = angleX * 3.14159f / 180.0f;
+    // 1. Rotate around viewport centre
+    glRotatef(angleX, 1.0f, 0.0f, 0.0f);
+    glRotatef(angleY, 0.0f, 1.0f, 0.0f);
 
-    // camera right vector
-    float rightX = cos(radY);
-    float rightZ = -sin(radY);
-
-    // camera up vector
-    float upX = sin(radX) * sin(radY);
-    float upY = cos(radX);
-    float upZ = sin(radX) * cos(radY);
-
-    glTranslatef(
-        panX * rightX + panY * upX,
-        panY * upY,
-        panX * rightZ + panY * upZ
-    );
+    // 2. Position the model relative to viewport centre
+    glTranslatef(panX - targetX, panY - targetY, panZ -targetZ);
 
     // ---- DRAW POINTS ONLY ----
-    glPointSize(5.0f);
-    glBegin(GL_POINTS);
-    for (auto& p : points) {
-        //glColor3f(p.rgb.x, p.rgb.y,p.rgb.z);
-        glColor3f(1, 1, 0);
-        glVertex3f(p.xyz.x, p.xyz.y, p.xyz.z);
-    }
-    glEnd();
+    DrawCircularPoints(points);
 
     glDisable(GL_DEPTH_TEST);
     // ===================================
@@ -148,7 +158,6 @@ void MyGLCanvas::OnPaint(wxPaintEvent&)
 
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
-    //glFrustum(-1, 1, -1, 1, 1, 10);
     glOrtho(-1.5, 1.5, -1.5, 1.5, -10.0, 10.0);
 
     glMatrixMode(GL_MODELVIEW);
@@ -184,4 +193,227 @@ void MyGLCanvas::OnPaint(wxPaintEvent&)
 
     glFlush();
     SwapBuffers();
+
+    // Draw point count overlay
+    dc.SetTextForeground(*wxWHITE);
+    dc.SetFont(wxFont(12, wxFONTFAMILY_DEFAULT,
+        wxFONTSTYLE_NORMAL, wxFONTWEIGHT_BOLD));
+
+    wxString countText = wxString::Format(
+        "%zu points", points.size()
+    );
+
+    wxSize textSize = dc.GetTextExtent(countText);
+
+    int margin = 15;
+
+    dc.DrawText(
+        countText,
+        width - textSize.GetWidth() - margin,
+        margin
+    );
+}
+void MyGLCanvas::UpdateTarget()
+{
+    if (points.empty())
+        return;
+
+    float minX = points[0].xyz.x;
+    float maxX = points[0].xyz.x;
+
+    float minY = points[0].xyz.y;
+    float maxY = points[0].xyz.y;
+
+    float minZ = points[0].xyz.z;
+    float maxZ = points[0].xyz.z;
+
+    for (const auto& p : points)
+    {
+        minX = std::min<double>(minX, p.xyz.x);
+        maxX = std::max<double>(maxX, p.xyz.x);
+        minY = std::min<double>(minY, p.xyz.y);
+        maxY = std::max<double>(maxY, p.xyz.y);
+        minZ = std::min<double>(minZ, p.xyz.z);
+        maxZ = std::max<double>(maxZ, p.xyz.z);
+    }
+
+    targetX = (minX + maxX) * 0.5f;
+    targetY = (minY + maxY) * 0.5f;
+    targetZ = (minZ + maxZ) * 0.5f;
+}
+void MyGLCanvas::FitAllPoints()
+{
+    if (points.empty())
+        return;
+
+    float minX = points[0].xyz.x;
+    float maxX = points[0].xyz.x;
+
+    float minY = points[0].xyz.y;
+    float maxY = points[0].xyz.y;
+
+    float minZ = points[0].xyz.z;
+    float maxZ = points[0].xyz.z;
+
+    for (const auto& p : points)
+    {
+        minX = std::min<double>(minX, p.xyz.x);
+        maxX = std::max<double>(maxX, p.xyz.x);
+        minY = std::min<double>(minY, p.xyz.y);
+        maxY = std::max<double>(maxY, p.xyz.y);
+        minZ = std::min<double>(minZ, p.xyz.z);
+        maxZ = std::max<double>(maxZ, p.xyz.z);
+    }
+
+    // Calculate model centre
+    targetX = (minX + maxX) * 0.5f;
+    targetY = (minY + maxY) * 0.5f;
+    targetZ = (minZ + maxZ) * 0.5f;
+
+    // Calculate bounding dimensions
+    float sizeX = maxX - minX;
+    float sizeY = maxY - minY;
+    float sizeZ = maxZ - minZ;
+
+    float maxExtent = std::max({ sizeX, sizeY, sizeZ });
+
+    // Reset camera pan
+    panX = 0.0f;
+    panY = 0.0f;
+    panZ = 0.0f;
+
+    // Reset zoom
+    zoom = 1.0f;
+
+    // Set initial viewing scale
+    baseViewSize = std::max(maxExtent * 0.7f, 1.0f);
+
+    Refresh(false);
+}
+void MyGLCanvas::DrawCircularPoints(const std::vector<PointStruct>& points)
+{
+    constexpr float radius = 3.0f;  // Radius in pixels
+    constexpr int segments = 16;
+
+    // Get current transformation matrices and viewport
+    GLdouble modelView[16];
+    GLdouble projection[16];
+    GLint viewport[4];
+
+    glGetDoublev(GL_MODELVIEW_MATRIX, modelView);
+    glGetDoublev(GL_PROJECTION_MATRIX, projection);
+    glGetIntegerv(GL_VIEWPORT, viewport);
+
+    struct ScreenPoint
+    {
+        GLdouble x, y, z;
+    };
+
+    std::vector<ScreenPoint> screenPoints;
+    screenPoints.reserve(points.size());
+
+    // Step 1: Project all 3D points into screen space
+    for (const auto& p : points)
+    {
+        GLdouble winX, winY, winZ;
+
+        GLboolean success = gluProject(
+            p.xyz.x,
+            p.xyz.y,
+            p.xyz.z,
+            modelView,
+            projection,
+            viewport,
+            &winX,
+            &winY,
+            &winZ
+        );
+
+        // Reject points outside the depth range
+        if (!success || winZ < 0.0 || winZ > 1.0)
+            continue;
+
+        if (winX < viewport[0] - radius ||
+            winX > viewport[0] + viewport[2] + radius ||
+            winY < viewport[1] - radius ||
+            winY > viewport[1] + viewport[3] + radius)
+            continue;
+
+        screenPoints.push_back({ winX, winY, winZ });
+    }
+
+    // Step 2: Save existing OpenGL state
+    GLint previousMatrixMode;
+    glGetIntegerv(GL_MATRIX_MODE, &previousMatrixMode);
+
+    glPushAttrib(
+        GL_ENABLE_BIT |
+        GL_CURRENT_BIT |
+        GL_DEPTH_BUFFER_BIT |
+        GL_COLOR_BUFFER_BIT |
+        GL_POLYGON_BIT
+    );
+
+    // Step 3: Switch to screen-space orthographic projection
+    glMatrixMode(GL_PROJECTION);
+    glPushMatrix();
+    glLoadIdentity();
+
+    glOrtho(
+        viewport[0],
+        viewport[0] + viewport[2],
+        viewport[1],
+        viewport[1] + viewport[3],
+        -1.0,
+        1.0
+    );
+
+    glMatrixMode(GL_MODELVIEW);
+    glPushMatrix();
+    glLoadIdentity();
+
+    // Disable lighting and texturing for solid-colored discs
+    glDisable(GL_LIGHTING);
+    glDisable(GL_TEXTURE_2D);
+    glDisable(GL_CULL_FACE);
+
+    // Step 4: Draw circular discs
+    for (const auto& p : screenPoints)
+    {
+        glColor3f(1.0f, 1.0f, 0.0f);
+
+        // Convert window depth back to the Z coordinate
+        // expected by our orthographic projection
+        GLdouble depth = 1.0 - 2.0 * p.z;
+
+        glBegin(GL_TRIANGLE_FAN);
+
+        // Circle center
+        glVertex3d(p.x, p.y, depth);
+
+        // Circle perimeter
+        for (int j = 0; j <= segments; ++j)
+        {
+            double angle =
+                (2.0 * 3.14159265358979323846 * j) / segments;
+
+            double x = p.x + radius * cos(angle);
+            double y = p.y + radius * sin(angle);
+
+            glVertex3d(x, y, depth);
+        }
+
+        glEnd();
+    }
+
+    // Step 5: Restore original matrices
+    glPopMatrix();
+
+    glMatrixMode(GL_PROJECTION);
+    glPopMatrix();
+
+    glMatrixMode(previousMatrixMode);
+
+    // Restore previous OpenGL state
+    glPopAttrib();
 }

@@ -20,11 +20,15 @@ public:
     void OnRightUp(wxMouseEvent& event);
     void OnMouseMove(wxMouseEvent& event);
     void OnMouseWheel(wxMouseEvent& event);
+
+    void FitAllPoints();
 private:
     wxGLContext context;
     std::vector<PointStruct> points;
 
     void OnPaint(wxPaintEvent&);
+    void UpdateTarget();
+    void DrawCircularPoints(const std::vector<PointStruct>& points);
 
     float angleX = 20.0f;
     float angleY = 30.0f;
@@ -32,9 +36,16 @@ private:
 
     float panX = 0.0f;
     float panY = 0.0f;
+    float panZ = 0.0f;
 
     bool rotating = false;
     bool panning = false;
+
+    float baseViewSize = 100.0f;
+
+    float targetX = 0.0f;
+    float targetY = 0.0f;
+    float targetZ = 0.0f;
 
     wxPoint lastMousePos;
     wxDECLARE_EVENT_TABLE();
