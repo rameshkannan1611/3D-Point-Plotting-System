@@ -13,6 +13,9 @@ private:
     wxTextCtrl* xInput;
     wxTextCtrl* yInput;
     wxTextCtrl* zInput;
+    wxTextCtrl* rInput;
+    wxTextCtrl* bInput;
+    wxTextCtrl* gInput;
     wxTextCtrl* csvinput;
     MyGLCanvas* canvas;
 

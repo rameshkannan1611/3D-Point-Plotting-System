@@ -11,7 +11,7 @@ class MyGLCanvas : public wxGLCanvas {
 public:
     MyGLCanvas(wxWindow* parent);
 
-    void AddPoint(float x, float y, float z);
+    void AddPoint(float x, float y, float z, float r = 1.0f, float g = 1.0f, float b = 0.0f);
     void OnMouseDown(wxMouseEvent& event);
     void OnMouseUp(wxMouseEvent& event);
 

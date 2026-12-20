@@ -11,7 +11,9 @@ MyFrame::MyFrame() : wxFrame(NULL, wxID_ANY, "3D Plotter", wxDefaultPosition, wx
 	// Left panel (controls)
 	wxPanel* panel = new wxPanel(this, wxID_ANY, wxDefaultPosition, wxSize(100, 100));
 	wxBoxSizer* panelsizer = new wxBoxSizer(wxVERTICAL);
-	wxBoxSizer* vbox = new wxBoxSizer(wxHORIZONTAL);
+
+	//XYZ Coordinate controls
+	wxBoxSizer* xyzbox = new wxBoxSizer(wxHORIZONTAL);
 
 	xInput = new wxTextCtrl(panel, wxID_ANY);
 	yInput = new wxTextCtrl(panel, wxID_ANY);
@@ -19,13 +21,26 @@ MyFrame::MyFrame() : wxFrame(NULL, wxID_ANY, "3D Plotter", wxDefaultPosition, wx
 
 	wxButton* plotbtn = new wxButton(panel, wxID_ANY, "Plot Point");
 
-	vbox->Add(new wxStaticText(panel, wxID_ANY, "X:"), 0);
-	vbox->Add(xInput, 0);
-	vbox->Add(new wxStaticText(panel, wxID_ANY, "Y:"), 0);
-	vbox->Add(yInput, 0);
-	vbox->Add(new wxStaticText(panel, wxID_ANY, "Z:"), 0);
-	vbox->Add(zInput, 0);
-	vbox->Add(plotbtn, 0, wxLEFT, 10);
+	xyzbox->Add(new wxStaticText(panel, wxID_ANY, "X:"), 0);
+	xyzbox->Add(xInput, 0);
+	xyzbox->Add(new wxStaticText(panel, wxID_ANY, "Y:"), 0);
+	xyzbox->Add(yInput, 0);
+	xyzbox->Add(new wxStaticText(panel, wxID_ANY, "Z:"), 0);
+	xyzbox->Add(zInput, 0);
+	xyzbox->Add(plotbtn, 0, wxLEFT, 10);
+
+	wxBoxSizer* rgbbox = new wxBoxSizer(wxHORIZONTAL);
+
+	rInput = new wxTextCtrl(panel, wxID_ANY);
+	bInput = new wxTextCtrl(panel, wxID_ANY);
+	gInput = new wxTextCtrl(panel, wxID_ANY);
+
+	rgbbox->Add(new wxStaticText(panel, wxID_ANY, "R:"), 0);
+	rgbbox->Add(rInput, 0);
+	rgbbox->Add(new wxStaticText(panel, wxID_ANY, "B:"), 0);
+	rgbbox->Add(bInput, 0);
+	rgbbox->Add(new wxStaticText(panel, wxID_ANY, "G:"), 0);
+	rgbbox->Add(gInput, 0);
 
 	wxBoxSizer* csv = new wxBoxSizer(wxHORIZONTAL);
 
@@ -39,7 +54,8 @@ MyFrame::MyFrame() : wxFrame(NULL, wxID_ANY, "3D Plotter", wxDefaultPosition, wx
 	csv->Add(readbtn, 0, wxLEFT, 10);
 	csv->Add(refitButton, 0, wxLEFT, 10);
 
-	panelsizer->Add(vbox, 0, wxTOP, 5);
+	panelsizer->Add(xyzbox, 0, wxTOP, 5);
+	panelsizer->Add(rgbbox, 0, wxTOP, 5);
 	panelsizer->Add(csv, 0, wxTOP, 5);
 
 	panel->SetSizer(panelsizer);
@@ -64,8 +80,12 @@ void MyFrame::OnAddPoint(wxCommandEvent&) {
 	float x = std::stof(xInput->GetValue().ToStdString());
 	float y = std::stof(yInput->GetValue().ToStdString());
 	float z = std::stof(zInput->GetValue().ToStdString());
+	
+	float r = std::stof(rInput->GetValue().ToStdString());
+	float b = std::stof(bInput->GetValue().ToStdString());
+	float g = std::stof(gInput->GetValue().ToStdString());
 
-	canvas->AddPoint(x, y, z);
+	canvas->AddPoint(x, y, z, r, b, g);
 }
 void MyFrame::OnReadCSVAndAddPoints(wxCommandEvent&)
 {

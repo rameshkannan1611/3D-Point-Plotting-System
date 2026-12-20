@@ -20,10 +20,15 @@ MyGLCanvas::MyGLCanvas(wxWindow* parent)
     Bind(wxEVT_MOTION, &MyGLCanvas::OnMouseMove, this);
     Bind(wxEVT_MOUSEWHEEL, &MyGLCanvas::OnMouseWheel, this);
 }
-void MyGLCanvas::AddPoint(float x, float y, float z) 
+void MyGLCanvas::AddPoint(float x, float y, float z, float r /*= 1.0f*/, float g /*= 1.0f*/, float b /*= 0.0f*/)
 {
+    r = (r > 1.0f || r < 0) ? 1.0f : r;
+    b = (b > 1.0f || b < 0) ? 1.0f : b;
+    g = (g > 1.0f || g < 0) ? 0.0f : g;
+
     PointStruct obj;
     obj.SetXYZValue({ x, y, z });
+    obj.SetRGB({ r, b, g });
     points.push_back(obj);
 
     UpdateTarget();
@@ -229,17 +234,17 @@ void MyGLCanvas::UpdateTarget()
 
     for (const auto& p : points)
     {
-        minX = std::min<double>(minX, p.xyz.x);
-        maxX = std::max<double>(maxX, p.xyz.x);
-        minY = std::min<double>(minY, p.xyz.y);
-        maxY = std::max<double>(maxY, p.xyz.y);
-        minZ = std::min<double>(minZ, p.xyz.z);
-        maxZ = std::max<double>(maxZ, p.xyz.z);
+        minX = std::min<float>(minX, p.xyz.x);
+        maxX = std::max<float>(maxX, p.xyz.x);
+        minY = std::min<float>(minY, p.xyz.y);
+        maxY = std::max<float>(maxY, p.xyz.y);
+        minZ = std::min<float>(minZ, p.xyz.z);
+        maxZ = std::max<float>(maxZ, p.xyz.z);
     }
 
-    targetX = (minX + maxX) * 0.5f;
-    targetY = (minY + maxY) * 0.5f;
-    targetZ = (minZ + maxZ) * 0.5f;
+    targetX = minX + (maxX - minX) * 0.5f;
+    targetY = minY + (maxY - minY) * 0.5f;
+    targetZ = minZ + (maxZ - minZ) * 0.5f;
 }
 void MyGLCanvas::FitAllPoints()
 {
@@ -257,23 +262,23 @@ void MyGLCanvas::FitAllPoints()
 
     for (const auto& p : points)
     {
-        minX = std::min<double>(minX, p.xyz.x);
-        maxX = std::max<double>(maxX, p.xyz.x);
-        minY = std::min<double>(minY, p.xyz.y);
-        maxY = std::max<double>(maxY, p.xyz.y);
-        minZ = std::min<double>(minZ, p.xyz.z);
-        maxZ = std::max<double>(maxZ, p.xyz.z);
+        minX = std::min<float>(minX, p.xyz.x);
+        maxX = std::max<float>(maxX, p.xyz.x);
+        minY = std::min<float>(minY, p.xyz.y);
+        maxY = std::max<float>(maxY, p.xyz.y);
+        minZ = std::min<float>(minZ, p.xyz.z);
+        maxZ = std::max<float>(maxZ, p.xyz.z);
     }
-
-    // Calculate model centre
-    targetX = (minX + maxX) * 0.5f;
-    targetY = (minY + maxY) * 0.5f;
-    targetZ = (minZ + maxZ) * 0.5f;
 
     // Calculate bounding dimensions
     float sizeX = maxX - minX;
     float sizeY = maxY - minY;
     float sizeZ = maxZ - minZ;
+
+    // Calculate model centre
+    targetX = minX + (sizeX) * 0.5f;
+    targetY = minY + (sizeY) * 0.5f;
+    targetZ = minZ + (sizeZ) * 0.5f;
 
     float maxExtent = std::max({ sizeX, sizeY, sizeZ });
 
