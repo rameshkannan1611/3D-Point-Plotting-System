@@ -22,6 +22,7 @@ public:
     void OnMouseWheel(wxMouseEvent& event);
 
     void FitAllPoints();
+    void DeleteAllPoints();
 private:
     wxGLContext context;
     std::vector<PointStruct> points;

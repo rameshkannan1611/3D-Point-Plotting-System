@@ -428,3 +428,8 @@ void MyGLCanvas::DrawCircularPoints(const std::vector<PointStruct>& points)
 	// Restore previous OpenGL state
 	glPopAttrib();
 }
+void MyGLCanvas::DeleteAllPoints()
+{
+	points.clear();
+	Refresh();
+}

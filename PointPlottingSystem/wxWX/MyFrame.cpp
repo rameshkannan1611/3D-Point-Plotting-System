@@ -48,11 +48,13 @@ MyFrame::MyFrame() : wxFrame(NULL, wxID_ANY, "3D Plotter", wxDefaultPosition, wx
 
 	wxButton* readbtn = new wxButton(panel, wxID_ANY, "Read Points");
 	wxButton* refitButton = new wxButton(panel, wxID_ANY, "ReFit");
+	wxButton* deleteAllButton = new wxButton(panel, wxID_ANY, "Delete All");
 
 	csv->Add(new wxStaticText(panel, wxID_ANY, "CSV:"), 0);
 	csv->Add(csvinput, 0, wxEXPAND);
 	csv->Add(readbtn, 0, wxLEFT, 10);
 	csv->Add(refitButton, 0, wxLEFT, 10);
+	csv->Add(deleteAllButton, 0, wxLEFT, 10);
 
 	panelsizer->Add(xyzbox, 0, wxTOP, 5);
 	panelsizer->Add(rgbbox, 0, wxTOP, 5);
@@ -72,6 +74,7 @@ MyFrame::MyFrame() : wxFrame(NULL, wxID_ANY, "3D Plotter", wxDefaultPosition, wx
 	plotbtn->Bind(wxEVT_BUTTON, &MyFrame::OnAddPoint, this);
 	readbtn->Bind(wxEVT_BUTTON, &MyFrame::OnReadCSVAndAddPoints, this);
 	refitButton->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { canvas->FitAllPoints();});
+	deleteAllButton->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { canvas->DeleteAllPoints();});
 }
 
 void MyFrame::OnAddPoint(wxCommandEvent&) {
