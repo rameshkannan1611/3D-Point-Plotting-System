@@ -1,7 +1,7 @@
 #include "PointStruct.h"
 
 ///////////////////////////////////////////////////////////////////////
-PointStruct::PointStruct()
+PointStruct::PointStruct() : xyz(0.0, 0.0, 0.0), rgb(1.0, 1.0, 1.0)
 {
 	id = 0;
 }
