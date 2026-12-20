@@ -15,9 +15,9 @@ MyFrame::MyFrame() : wxFrame(NULL, wxID_ANY, "3D Plotter", wxDefaultPosition, wx
 	//XYZ Coordinate controls
 	wxBoxSizer* xyzbox = new wxBoxSizer(wxHORIZONTAL);
 
-	xInput = new wxTextCtrl(panel, wxID_ANY);
-	yInput = new wxTextCtrl(panel, wxID_ANY);
-	zInput = new wxTextCtrl(panel, wxID_ANY);
+	xInput = new wxTextCtrl(panel, wxID_ANY, "1.0");
+	yInput = new wxTextCtrl(panel, wxID_ANY, "1.0");
+	zInput = new wxTextCtrl(panel, wxID_ANY, "0.0");
 
 	wxButton* plotbtn = new wxButton(panel, wxID_ANY, "Plot Point");
 
@@ -31,16 +31,16 @@ MyFrame::MyFrame() : wxFrame(NULL, wxID_ANY, "3D Plotter", wxDefaultPosition, wx
 
 	wxBoxSizer* rgbbox = new wxBoxSizer(wxHORIZONTAL);
 
-	rInput = new wxTextCtrl(panel, wxID_ANY);
-	bInput = new wxTextCtrl(panel, wxID_ANY);
-	gInput = new wxTextCtrl(panel, wxID_ANY);
+	rInput = new wxTextCtrl(panel, wxID_ANY, "1.0");
+	gInput = new wxTextCtrl(panel, wxID_ANY, "1.0");
+	bInput = new wxTextCtrl(panel, wxID_ANY, "0.0");
 
 	rgbbox->Add(new wxStaticText(panel, wxID_ANY, "R:"), 0);
 	rgbbox->Add(rInput, 0);
-	rgbbox->Add(new wxStaticText(panel, wxID_ANY, "B:"), 0);
-	rgbbox->Add(bInput, 0);
 	rgbbox->Add(new wxStaticText(panel, wxID_ANY, "G:"), 0);
 	rgbbox->Add(gInput, 0);
+	rgbbox->Add(new wxStaticText(panel, wxID_ANY, "B:"), 0);
+	rgbbox->Add(bInput, 0);
 
 	wxBoxSizer* csv = new wxBoxSizer(wxHORIZONTAL);
 
@@ -80,12 +80,12 @@ void MyFrame::OnAddPoint(wxCommandEvent&) {
 	float x = std::stof(xInput->GetValue().ToStdString());
 	float y = std::stof(yInput->GetValue().ToStdString());
 	float z = std::stof(zInput->GetValue().ToStdString());
-	
-	float r = std::stof(rInput->GetValue().ToStdString());
-	float b = std::stof(bInput->GetValue().ToStdString());
-	float g = std::stof(gInput->GetValue().ToStdString());
 
-	canvas->AddPoint(x, y, z, r, b, g);
+	float r = std::stof(rInput->GetValue().ToStdString());
+	float g = std::stof(gInput->GetValue().ToStdString());
+	float b = std::stof(bInput->GetValue().ToStdString());
+
+	canvas->AddPoint(x, y, z, r, g, b);
 }
 void MyFrame::OnReadCSVAndAddPoints(wxCommandEvent&)
 {
@@ -95,6 +95,10 @@ void MyFrame::OnReadCSVAndAddPoints(wxCommandEvent&)
 
 	if (strCSV.empty())
 		return;
+
+	float r = std::stof(rInput->GetValue().ToStdString());
+	float g = std::stof(gInput->GetValue().ToStdString());
+	float b = std::stof(bInput->GetValue().ToStdString());
 
 	std::ifstream file(strCSV);
 
@@ -110,7 +114,7 @@ void MyFrame::OnReadCSVAndAddPoints(wxCommandEvent&)
 
 		if (ss >> x >> comma >> y >> comma >> z)
 		{
-			canvas->AddPoint(x, y, z);
+			canvas->AddPoint(x, y, z, r, g, b);
 		}
 
 	}
