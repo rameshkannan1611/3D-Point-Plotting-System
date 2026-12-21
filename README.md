@@ -1,4 +1,3 @@
-<img width="800" height="420" alt="Glimpse_Of_App" src="https://github.com/user-attachments/assets/c6da9c89-e457-4cf7-93b1-0211537b014a" />
 # 3D Point Plotting System
 
 A native C++ application for interactive 3D point visualization, built using **wxWidgets, OpenGL, and modern C++**.
@@ -124,3 +123,5 @@ C++ Developer | CAE Software Development | Computational Geometry
 ---
 
 *This project is an ongoing exploration of C++, computer graphics, 3D mathematics, and efficient visualization techniques.*
+
+<img width="800" height="420" alt="Glimpse_Of_App" src="https://github.com/user-attachments/assets/c6da9c89-e457-4cf7-93b1-0211537b014a" />
